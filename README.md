@@ -11,7 +11,7 @@ This project implements and stress-tests the **Hierarchical Risk Parity (HRP)** 
 - **EW**: Equal Weight (naïve 1/N benchmark)
 - **IVL**: Inverse Volatility
 
-The backtest spans **October 2006 through July 2026**, encompassing two major stress periods - the Global Financial Crisis (2008–09) and the COVID crash (2020) - as well as the April 2025 tariff shock. Rebalancing follows a **quarterly third-Friday schedule** with a **252-day trailing EWMA estimation window**.
+The backtest spans **October 2006 through July 2026**, encompassing two major stress periods - the Global Financial Crisis (2008-09) and the COVID crash (2020) - as well as the April 2025 tariff shock. Rebalancing follows a **quarterly third-Friday schedule** with a **252-day trailing EWMA estimation window**.
 
 ---
 
@@ -28,6 +28,8 @@ HRP explicitly addresses this by organizing assets hierarchically before allocat
 3. **Recursive bisection**: split the portfolio top-down into sub-clusters, allocating capital in inverse proportion to each sub-cluster's variance at each level
 
 The result is a portfolio that diversifies across regimes of *behavior* rather than merely equalizing volatility contributions. Assets that are highly correlated, such as AGG and TIP, are grouped into a single cluster and collectively allocated one capital budget before being subdivided internally, naturally limiting combined exposure to shared risk factors. Importantly, no matrix inversion is required at any step, which also means HRP scales gracefully to large universes where ERC's covariance matrix inversion becomes unreliable.
+
+In short, ERC is bottom-up: it evaluates each asset individually and optimizes until all risk contributions are equal, without stepping back to ask whether two assets belong to the same risk family. By contrast, HRP is top-down: it first identifies the broad cluster structure of the entire universe, allocates capital across clusters, and only then subdivides within each cluster.
 
 Practitioners sometimes reach for inverse-volatility weighting as a simpler alternative, estimating only N variances rather than an N×N covariance matrix and thereby minimizing estimation risk. However, as this project demonstrates, that approach has its own failure mode in multi-asset settings: by inverting individual asset volatilities without accounting for cross-asset correlation structure, IVL can produce a portfolio that appears conservative on a per-asset basis but is poorly diversified at the portfolio level. This failure mode does not arise in equity-only applications such as the S&P 500 Low Volatility Index, where correlations across constituents are more homogeneous and individual volatility is a reasonable proxy for portfolio-level risk contribution.
 
@@ -118,7 +120,7 @@ Correlations spike sharply during the crisis. The equity cluster tightens dramat
 ### COVID Crash - Feb 20 to Mar 23, 2020
 ![COVID 2020](dendrogram_covid_2020.png)
 
-The COVID shock was faster and more compressed than the GFC. This dendrogram spans only 23 trading days by design, isolating the acute period of US market stress (US equities did not begin pricing in pandemic risk until mid-to-late February 2020). The equity cluster collapses almost entirely, and the pattern reinforces the same narrative as 2008–09: HRP concentrates the allocation penalty on the tightly correlated cluster, limiting drawdown. The compressed estimation window is intentional: it captures the acute shock rather than diluting it with pre-crisis calm.
+The COVID shock was faster and more compressed than the GFC. **This dendrogram spans only 23 trading days**, isolating the acute period of US market stress (US equities did not begin pricing in pandemic risk until mid-to-late February 2020). The equity cluster collapses almost entirely, and the pattern reinforces the same narrative as 2008-09: HRP concentrates the allocation penalty on the tightly correlated cluster, limiting drawdown. The compressed estimation window is intentional: it captures the acute shock rather than diluting it with pre-crisis calm.
 
 ---
 
@@ -131,16 +133,16 @@ Backtest period: December 24, 2007 through July 28, 2026 (75 quarterly rebalance
 | **Ann. Return** | 3.97% | 4.55% | **5.71%** | 5.30% |
 | **Ann. Volatility** | **5.61%** | 7.21% | 10.98% | 12.50% |
 | **Sharpe Ratio** | **0.707** | 0.630 | 0.524 | 0.425 |
-| **Max Drawdown** | **−17.82%** | −20.41% | −33.77% | −38.85% |
-| **Avg Drawdown** ¹ | **−2.69%** | −4.09% | −4.86% | −5.53% |
+| **Max Drawdown** | **-17.82%** | -20.41% | -33.77% | -38.85% |
+| **Avg Drawdown** ¹ | **-2.69%** | -4.09% | -4.86% | -5.53% |
 | **Calmar Ratio** | **0.223** | **0.223** | 0.170 | 0.137 |
-| **CVaR (95%)** | **−0.82%** | −1.07% | −1.67% | −1.91% |
+| **CVaR (95%)** | **-0.82%** | -1.07% | -1.67% | -1.91% |
 
 *Bold denotes best-in-class for each metric. Sharpe ratios computed with a risk-free rate of zero.*
 
 ¹ **Average drawdown** is the arithmetic mean of all daily observations where the portfolio was below its prior peak. It characterizes the *typical* experience of being in a losing period, as opposed to max drawdown which captures only the single worst event.
 
-**Note on the risk-free rate assumption:** At a risk-free rate of zero, HRP's Sharpe (0.707) exceeds ERC's (0.630). The breakeven risk-free rate at which the two Sharpe ratios are equal is **1.94%**. Below 1.94%, HRP's lower volatility drives a superior risk-adjusted return; above 1.94%, ERC's higher raw return dominates. The Federal funds rate has exceeded 1.94% for much of 2023–2026, meaning HRP's Sharpe advantage over ERC narrows - and eventually reverses - in the current rate environment. This is an honest nuance worth considering when interpreting the results.
+**Note on the risk-free rate assumption:** At a risk-free rate of zero, HRP's Sharpe (0.707) exceeds ERC's (0.630). The breakeven risk-free rate at which the two Sharpe ratios are equal is **1.94%**. Below 1.94%, HRP's lower volatility drives a superior risk-adjusted return; above 1.94%, ERC's higher raw return dominates. The Federal funds rate has exceeded 1.94% for much of 2023-2026, meaning HRP's Sharpe advantage over ERC narrows - and eventually reverses - in the current rate environment. This is an honest nuance worth considering when interpreting the results.
 
 **Key findings:**
 
@@ -162,7 +164,7 @@ Bold denotes a design advantage specific to HRP - characteristics shared by othe
 | Scales gracefully to large N | **Yes** | No - matrix inversion becomes unstable as N grows | Yes | Yes |
 | Sensitive to covariance estimation error | **Low** | High | None | Low |
 | Rebalancing behavior | Regime-adaptive | Smooth | Mechanical | Mechanical |
-| Target investor profile | Conservative–Moderate | Moderate | Return-seeking | — |
+| Target investor profile | Conservative-Moderate | Moderate | Return-seeking | — |
 
 ---
 
@@ -172,11 +174,11 @@ Peak-to-trough drawdowns measured from the first trading day of each window to t
 
 | Period | HRP | ERC | Notes |
 |--------|-----|-----|-------|
-| GFC (Sep 2008 – Mar 2009) | −10.77% | −14.94% | HRP's equity cluster starved of capital; ERC trough reached Nov 20, 2008 |
-| COVID (Feb 20 – Mar 23, 2020) | −13.48% | −17.45% | Both strategies troughed Mar 18, 2020; both fully recovered by Apr 30, 2020 |
-| Tariff shock (Apr 2025) | −3.23% | −4.97% | Shock too brief for rebalance-driven adaptation; HRP's lower equity exposure drove outperformance |
+| GFC (Sep 2008 – Mar 2009) | -10.77% | -14.94% | HRP's equity cluster starved of capital; ERC trough reached Nov 20, 2008 |
+| COVID (Feb 20 – Mar 23, 2020) | -13.48% | -17.45% | Both strategies troughed Mar 18, 2020; both fully recovered by Apr 30, 2020 |
+| Tariff shock (Apr 2025) | -3.23% | -4.97% | Shock too brief for rebalance-driven adaptation; HRP's lower equity exposure drove outperformance |
 
-The April 2025 tariff shock illustrates HRP's *static* defensive positioning advantage: the shock was too brief for rebalance-driven adaptation, yet HRP lost meaningfully less due to its structurally lower equity exposure. The 2008–09 and 2020 events additionally showcase HRP's *dynamic* recovery advantage, where correlation normalization at rebalance organically restored risk-asset exposure more quickly than ERC's volatility-only adjustment.
+The April 2025 tariff shock illustrates HRP's *static* defensive positioning advantage: the shock was too brief for rebalance-driven adaptation, yet HRP lost meaningfully less due to its structurally lower equity exposure. The 2008-09 and 2020 events additionally showcase HRP's *dynamic* recovery advantage, where correlation normalization at rebalance organically restored risk-asset exposure more quickly than ERC's volatility-only adjustment.
 
 ---
 
@@ -221,4 +223,4 @@ pip install -r requirements.txt
 
 ## Reference
 
-López de Prado, M. (2016). *Building Diversified Portfolios that Outperform Out-of-Sample*. Journal of Portfolio Management, 42(4), 59–69.
+López de Prado, M. (2016). *Building Diversified Portfolios that Outperform Out-of-Sample*. Journal of Portfolio Management, 42(4), 59-69.
