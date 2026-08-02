@@ -147,8 +147,8 @@ Backtest period: December 24, 2007 through July 28, 2026 (75 quarterly rebalance
 **Key findings:**
 
 - HRP dominates on every risk-adjusted metric except Calmar, where it ties ERC (0.223 vs 0.223). The Calmar tie is noteworthy: HRP achieves the same return-per-unit-of-drawdown as ERC with materially lower volatility and better tail behavior.
-- EW produces the highest raw return (5.71%) but at the cost of a 33.77% maximum drawdown and the worst Sharpe and CVaR of any method.
-- IVL is the worst performer on every metric despite its intuitive appeal. In a multi-asset context, inverting individual asset volatilities without accounting for cross-asset correlation structure results in a portfolio that is poorly diversified at the portfolio level - a failure mode that does not arise in equity-only applications where correlations are more homogeneous.
+- EW produces the highest raw return (5.71%) but at a cost of 33.77% maximum drawdown.
+- IVL is the worst performer on every risk metric despite its intuitive appeal. In a multi-asset context, inverting individual asset volatilities without accounting for cross-asset correlation structure results in a portfolio that is poorly diversified at the portfolio level - a failure mode that does not arise in equity-only applications where correlations are more homogeneous.
 - HRP recovered more quickly than ERC following both the GFC trough and the COVID trough, consistent with the algorithm's structural sensitivity to changing correlation regimes at rebalance.
 
 ---
